@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}<title>Blogs</title>{% endblock title %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+<div class="h-[300px] w-full bg-cover bg-center flex flex-col justify-center pt-20 items-center gap-3"
+     style="background-image: url('{% static 'core/images/h.jpg' %}');">
+
+    <h1 class="text-4xl font-bold text-gray-100" style="font-family:Space Grotesk">BLOGS</h1>
+
+    <form method="GET" class="w-full flex justify-center relative">
+
+        <input type="text" name="search"
+            class="w-[90%] md:w-[600px] py-3 px-4 bg-[#0a1d27] text-gray-300 rounded-[5px] border border-gray-600 focus:outline-0"
+            style="font-family:Space Grotesk"
+            placeholder="Search Blog Here">
+
+        <!-- ⭐ SEARCH SUGGESTION BOX -->
+        <div id="suggestions"
+            class="absolute top-[50px] w-[90%] md:w-[600px] bg-[#0a1d27] text-gray-300 rounded shadow-lg hidden z-50"
+            style="font-family:Space Grotesk">
+        </div>
+
+    </form>
+</div>
+
+
+<!-- MAIN BLOG SECTION -->
+<div class="w-full min-h-screen bg-[#091A23]">
+
+    <div class="flex flex-col md:flex-row py-10 gap-5 md:gap-0">
+
+        <!-- SIDEBAR -->
+        <div class="w-full md:w-[20%] border-b-2 md:border-b-0 md:border-r-2 border-[#535F65] p-5 text-gray-300">
+
+            <h2 class="text-xl mb-4 font-semibold" style="font-family:Space Grotesk">Categories</h2>
+
+            <div class="flex flex-col gap-2" style="font-family:Space Grotesk">
+
+                <a href="{% url 'blogs' %}"
+                   class="py-2 px-3 rounded transition
+                   {% if not active_category %} bg-[#1A3A4A] text-white {% endif %}
+                   hover:bg-[#1A3A4A] hover:text-white">
+                    All Blogs
+                </a>
+
+                {% for value, label in categories %}
+                    <a href="?category={{ value }}"
+                       class="py-2 px-3 rounded transition
+                       {% if active_category == value %} bg-[#1A3A4A] text-white {% endif %}
+                       hover:bg-[#1A3A4A] hover:text-white">
+                        {{ label }}
+                    </a>
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        <!-- BLOG LIST -->
+        <div class="w-full md:w-[80%] h-full py-10 px-5 flex flex-wrap gap-10 justify-center">
+
+            {% if blogs %}
+                {% for blog in blogs %}
+                    <div class="flex justify-center items-start w-full md:w-[450px] py-10 border-t border-t-[#535F65]">
+
+                        <div class="w-full flex flex-col border-r border-r-[#535F65] pr-5 gap-2">
+                            
+                            <h2 class="text-2xl text-gray-300" style="font-family:Space Grotesk">
+                                {{ blog.title|truncatewords:6 }}
+                            </h2>
+
+                            <p class="text-[16px] text-gray-500">
+                                {{ blog.content|truncatewords:15 }}
+                            </p>
+
+                            <a href="{% url 'blog_detail' blog.slug %}">
+                                <button class="w-fit text-[15px] bg-[#1A3A4A] py-3 px-4 text-gray-300
+                                           border border-[#535F65] rounded-[5px]
+                                           hover:bg-[#691A16] hover:border-[#FF4438] transition">
+                                    Read More
+                                </button>
+                            </a>
+                        </div>
+
+                        <div class="flex flex-col pl-5 gap-10 text-gray-300" style="font-family:Space Grotesk">
+                            <div>Get started with reading blogs here.</div>
+                            <a href="{% url 'blog_detail' blog.slug %}">
+                                <div class="text-3xl w-fit p-5 hover:text-[#FF4438] transition">
+                                    <i class="fa-solid fa-angles-right"></i>
+                                </div>
+                            </a>
+                        </div>
+
+                    </div>
+                {% endfor %}
+
+                <!-- ⭐ PAGE NUMBER PAGINATION -->
+                <div class="w-full flex justify-center mt-10" style="font-family:Space Grotesk">
+                    <nav class="flex items-center gap-2">
+
+                        {% if blogs.has_previous %}
+                            <a href="?{% if active_category %}category={{ active_category }}&{% endif %}page={{ blogs.previous_page_number }}"
+                               class="px-3 py-1 rounded bg-[#1A3A4A] text-gray-300 hover:bg-[#0d2530]">Prev</a>
+                        {% else %}
+                            <span class="px-3 py-1 rounded bg-gray-700 text-gray-500">Prev</span>
+                        {% endif %}
+
+                        {% for page in blogs.paginator.page_range %}
+                            {% if blogs.number == page %}
+                                <span class="px-3 py-1 rounded bg-[#FF4438] text-white font-bold">{{ page }}</span>
+                            {% else %}
+                                <a href="?{% if active_category %}category={{ active_category }}&{% endif %}page={{ page }}"
+                                   class="px-3 py-1 rounded bg-[#1A3A4A] text-gray-300 hover:bg-[#0d2530]">{{ page }}</a>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if blogs.has_next %}
+                            <a href="?{% if active_category %}category={{ active_category }}&{% endif %}page={{ blogs.next_page_number }}"
+                               class="px-3 py-1 rounded bg-[#1A3A4A] text-gray-300 hover:bg-[#0d2530]">Next</a>
+                        {% else %}
+                            <span class="px-3 py-1 rounded bg-gray-700 text-gray-500">Next</span>
+                        {% endif %}
+
+                    </nav>
+                </div>
+
+            {% else %}
+                <p class="text-gray-400 text-xl mt-10">No blogs found for this category.</p>
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+
+<!-- ⭐ SEARCH SCRIPT -->
+<script>
+    const allTitles = {{ all_titles|safe }};
+    const input = document.querySelector("input[name='search']");
+    const suggestionBox = document.getElementById("suggestions");
+
+    let currentPage = 1;
+    const perPage = 6;
+    let filteredResults = [];
+
+    input.addEventListener("keyup", () => {
+        const q = input.value.trim().toLowerCase();
+        if (!q) return hideSuggestions();
+
+        filteredResults = allTitles.filter(t => t.toLowerCase().includes(q));
+
+        if (!filteredResults.length) return hideSuggestions();
+
+        currentPage = 1;
+        renderSuggestions();
+    });
+
+    function renderSuggestions() {
+        const start = (currentPage - 1) * perPage;
+        const items = filteredResults.slice(start, start + perPage);
+
+        let html = "";
+
+        items.forEach(title => {
+            html += `
+                <div 
+                    class="px-4 py-2 hover:bg-[#1A3A4A] cursor-pointer border-b border-[#2a3b44]"
+                    data-title="${title}"
+                    onclick="selectSuggestion(this)"
+                >
+                    ${title}
+                </div>
+            `;
+        });
+
+        html += `
+            <div class="flex justify-between items-center px-4 py-2 bg-[#0f2631]">
+
+                <button onclick="event.stopPropagation(); prevPage()"
+                        class="px-3 py-1 bg-[#1A3A4A] rounded ${currentPage===1?'opacity-30':''}"
+                        ${currentPage===1?"disabled":""}>
+                    Prev
+                </button>
+
+                <span class="text-gray-400 text-sm">
+                    Page ${currentPage} of ${Math.ceil(filteredResults.length/perPage)}
+                </span>
+
+                <button onclick="event.stopPropagation(); nextPage()"
+                        class="px-3 py-1 bg-[#1A3A4A] rounded ${currentPage*perPage>=filteredResults.length?'opacity-30':''}"
+                        ${currentPage*perPage>=filteredResults.length?"disabled":""}>
+                    Next
+                </button>
+
+            </div>
+        `;
+
+        suggestionBox.innerHTML = html;
+        suggestionBox.classList.remove("hidden");
+    }
+
+    function nextPage() {
+        if (currentPage * perPage < filteredResults.length) {
+            currentPage++;
+            renderSuggestions();
+        }
+    }
+
+    function prevPage() {
+        if (currentPage > 1) {
+            currentPage--;
+            renderSuggestions();
+        }
+    }
+
+    function selectSuggestion(el) {
+        input.value = el.dataset.title;
+        hideSuggestions();
+    }
+
+    function hideSuggestions() {
+        suggestionBox.innerHTML = "";
+        suggestionBox.classList.add("hidden");
+    }
+
+    document.addEventListener("click", e => {
+        if (!e.target.closest("form")) hideSuggestions();
+    });
+</script>
+
+
+{% endblock content %}

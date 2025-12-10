@@ -1,0 +1,81 @@
+{% load static %}
+<header class='w-full fixed z-999'>
+    <nav class="w-full h-16 md:h-20   flex justify-center bg-[#0a1d27] py-2 px-5 text-gray-200 border-b-2 border-b-gray-500">
+        <div class="w-full h-full flex justify-center items-center gap-28">
+
+            <!-- LEFT SIDE -->
+            <div class="flex items-center gap-10">
+                <div class="text-[#FF4438] font-bold text-2xl" style="font-family:Satisfy">Karan </div>
+
+                <ul class="hidden md:flex items-center gap-8 text-[15px]" style="font-family:Space Grotesk">
+                    <a href="{% url 'home' %}"><li>Home</li></a>
+                    <a href="{% url 'projects' %}"><li>Projects</li></a>
+                    <a href="{% url 'blogs' %}"><li>Blogs</li></a>
+                    <a href="{% url 'contacts' %}"><li>Contact</li></a>
+                </ul>
+            </div>
+
+            <!-- RIGHT SIDE -->
+            <div class="flex items-center gap-3">
+
+                <!-- SEARCH + BUTTON DESKTOP -->
+                <div class="hidden md:flex items-center gap-2">
+                    <input type="text"
+                        class="w-[200px] bg-[#0d222d] border-2 border-gray-400 py-2 px-2 text-gray-400 rounded-[5px] focus:outline-0"
+                        placeholder="Search Blog Here " style="font-family:Space Grotesk">
+                    <a href="#"><button class="border-2 border-[#FF4438] bg-[#691a16] px-3 py-2 rounded-[5px]" style="font-family:Space Grotesk">Book a meeting</button></a>
+                </div>
+
+                <!-- MOBILE ICON -->
+                <div class="md:hidden flex items-center justify-center">
+                    <i id="menuToggle"
+                       class="fa-solid fa-burger text-2xl cursor-pointer"></i>
+                </div>
+
+            </div>
+        </div>
+    </nav>
+
+    <!-- FULLSCREEN MENU (FIXED) -->
+   <div id="mobileMenu"
+    class="fixed  left-0 w-full h-0 overflow-hidden overflow-x-hidden bg-[#0a1d27]
+           text-gray-200 transition-all duration-500 md:hidden flex flex-col 
+           items-start gap-6  px-4 z-998 top-(--navHeight)"
+    style="font-family:Space Grotesk">
+
+        <a href="{% url 'home' %}" class="text-[15px] py-2 w-full border-b border-b-gray-700">Home</a>
+        <a href="{% url 'projects' %}" class="text-[15px] py-2 w-full border-b border-b-gray-700">Projects</a>
+        <a href="{% url 'blogs' %}" class="text-[15px] py-2 w-full border-b border-b-gray-700">Blogs</a>
+        <a href="{% url 'contacts' %}" class="text-[15px] py-2 w-full border-b border-b-gray-700">Contact</a>
+
+        <button class="w-full border-2 border-[#FF4438] bg-[#691a16] py-2 rounded-[5px] mt-2" style="font-family:Space Grotesk">
+            Book a meeting
+        </button>
+
+    </div>
+</header>
+
+<!-- JS -->
+<script>
+    const menuToggle = document.getElementById("menuToggle");
+    const mobileMenu = document.getElementById("mobileMenu");
+
+    let isOpen = false;
+
+    const nav = document.querySelector("nav");
+    document.documentElement.style.setProperty("--navHeight", nav.offsetHeight + "px");
+    menuToggle.onclick = () => {
+        if (!isOpen) {
+            mobileMenu.style.height = "100vh"; 
+            mobileMenu.style.paddingTop = "20px";
+            menuToggle.classList.remove("fa-burger");
+            menuToggle.classList.add("fa-xmark");
+        } else {
+            mobileMenu.style.paddingTop = "0px";
+            mobileMenu.style.height = "0";
+            menuToggle.classList.remove("fa-xmark");
+            menuToggle.classList.add("fa-burger");
+        }
+        isOpen = !isOpen;
+    };
+</script>
